@@ -22,7 +22,7 @@ for eq in eqs:
     target = int(raw[0])
     inputs = map(int, raw[1].split())
 
-    # Comment out line 15 for part 1 solution
+    # Comment out line 11 for part 1 solution
     if solve(target, *inputs):
         total += target
 
