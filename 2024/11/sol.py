@@ -1,7 +1,6 @@
 #!/bin/python
 
 from math import log10
-from time import time
 
 with open('input') as f:
     stones = [*map(int, f.read().strip().split())]
@@ -29,7 +28,9 @@ def count(x, blinks):
         memo[(b, blinks - 1)] = val2
         return val1 + val2
 
-    return count(x * 2024, blinks - 1)
+    # Memoising this one doesn't seem to improve performance.
+    val = count(x * 2024, blinks - 1)
+    return val
 
 print(sum([count(i, 25) for i in stones]))
 print(sum([count(i, 75) for i in stones]))
