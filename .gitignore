@@ -1,5 +1,6 @@
 input
 test
 
-.hi
-.o
+*.out
+*.hi
+*.o
