@@ -14,14 +14,15 @@ struct Button {
 
 struct Button parse_button(const char *str);
 unsigned int press(struct Button butt, unsigned int value);
-void insert(unsigned int x, unsigned int *arr, size_t *len);
+bool insert(unsigned int x, unsigned int *arr, size_t *len);
 
 int main()
 {
 	char buf[10], c;
 	struct Button butts[10];
-	unsigned int values[1000], temp[1000];
+	unsigned int values[10000], temp[10000], val, total;
 	size_t nbutts, nvalues, ntemp, i, j, k;
+	bool inserted;
 
 	i = 0; nbutts = 0;
 	while (1) {
@@ -30,7 +31,6 @@ int main()
 			continue;
 		if (c == ' ' || c == EOF) {
 			buf[i] = '\0';
-			printf("button %d: ", nbutts);
 			butts[nbutts++] = parse_button(buf);
 			i = 0;
 		} else {
@@ -40,27 +40,32 @@ int main()
 		if (c == EOF)
 			break;
 	}
-	printf("%d buttons parsed\n", nbutts);
 
 	values[0] = 0;
 	nvalues = 1;
-
-	unsigned int val;
-
-	for (i = 0; i < 3; ++i){
+	i = 0;
+	inserted = true;
+	while (inserted) {
+		inserted = false;
 		memcpy(temp, values, nvalues * sizeof(unsigned int));
 		ntemp = nvalues;
-		for (j = 0; j < nbutts; ++j)
+		for (j = 0; j < nbutts; ++j) {
 			for (k = 0; k < ntemp; ++k) {
 				val = press(butts[j], temp[k]);
-				printf("%d --(%d)-> %d\n", temp[k], j, val);
-				insert(val, values, &nvalues);
+				if (val > 9999)
+					continue;
+				if (insert(val, values, &nvalues)) {
+					inserted = true;
+					total += val;
+				}
+			}
 		}
+
+		if (i++ == 2)
+			printf("%d\n", total);
+
 	}
-	j = 0;
-	for (i = 0; i < nvalues; ++i)
-		j += values[i];
-	printf("%d\n", j);
+	printf("%d\n", total);
 }
 
 struct Button parse_button(const char *str)
@@ -71,22 +76,16 @@ struct Button parse_button(const char *str)
 	arg1 = arg2 = 0;
 
 	if (sscanf(str, " [%d->%d] ", &arg1, &arg2) == 2) {
-		printf("MAP %d %d\n", arg1, arg2);
 		typ = MAP;
 	} else if (sscanf(str, " [*%d] ", &arg1) == 1) {
-		printf("MUL %d\n", arg1);
 		typ = MUL;
 	} else if (sscanf(str, " [/%d] ", &arg1) == 1) {
-		printf("DIV %d\n", arg1);
 		typ = DIV;
 	} else if (sscanf(str, " [%d] ", &arg1) == 1) {
-		printf("VAL %d\n", arg1);
 		typ = VAL;
 	} else if (!strcmp("[oct]", str)) {
-		printf("OCT\n", arg1, arg2);
 		typ = OCT;
 	} else if (!strcmp("[bksp]", str)) {
-		printf("BKSP\n", arg1, arg2);
 		typ = BKSP;
 	} else {
 		printf("UH OH\n");
@@ -140,13 +139,14 @@ unsigned int press(struct Button butt, unsigned int value)
 	return res;
 }
 
-void insert(unsigned int x, unsigned int *arr, size_t *len)
+// returns bool depending on whether x was inserted into arr
+bool insert(unsigned int x, unsigned int *arr, size_t *len)
 {
 	size_t i;
 
 	for (i = 0; i < *len; ++i) {
 		if (arr[i] == x)
-			return;
+			return false;
 		if (arr[i] > x)
 			break;
 	}
@@ -156,4 +156,5 @@ void insert(unsigned int x, unsigned int *arr, size_t *len)
 		        (*len - i) * sizeof(unsigned int));
 	arr[i] = x;
 	(*len)++;
+	return true;
 }
