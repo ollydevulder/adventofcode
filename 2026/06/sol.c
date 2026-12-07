@@ -12,14 +12,13 @@ struct Light {
 
 void add_nb(struct Light *nb, struct Light *li);
 void connect(struct Light *li1, struct Light *li2);
-void remove_nb(struct Light *nb, struct Light *li);
 size_t intersect_nb(struct Light **nbs, struct Light *li1, struct Light *li2);
 
 int main()
 {
-	struct Light *lights[MAX_ID] = {}, **stage, **grid, *nbs[4];
-	struct Light *light, *next_light, *corner, *left, *above;
-	size_t buf[5], i, j, n, width, nstage;
+	struct Light *lights[MAX_ID] = {}, **grid, *nbs[2];
+	struct Light *light, *corner, *left, *above;
+	size_t buf[5], i, j, n, width;
 	int res;
 
 	n = 0;
@@ -111,6 +110,7 @@ int main()
 		case 2026:
 			printf("%d: %d,%d\n", grid[i]->id, i % width, i / width);
 			// worked out solution 2 by hand from ^^^
+			// TODO: part 2 in generality
 		}
 	}
 
@@ -131,21 +131,6 @@ void add_nb(struct Light *nb, struct Light *li)
 	}
 	li->nbs[li->nnbs] = nb;
 	li->nnbs++;
-}
-
-void remove_nb(struct Light *nb, struct Light *li)
-{
-	int i, j;
-	for (i = 0; i < li->nnbs; ++i) {
-		if (li->nbs[i] == nb)
-			break;
-	}
-	if (i == li->nnbs)
-		return;
-
-	for (j = i + 1;  j < li->nnbs; ++j)
-		li->nbs[j-1] = li->nbs[j];
-	li->nnbs--;
 }
 
 size_t intersect_nb(struct Light **nbs, struct Light *li1, struct Light *li2)
